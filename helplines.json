@@ -1,0 +1,119 @@
+{
+  "last_verified": "2026-11-19",
+  "emergency": {
+    "label": "Emergency Services",
+    "tel": "999",
+    "alt_tel": "112",
+    "note": "If you or someone else is in immediate danger, call emergency services immediately."
+  },
+  "while_you_wait": {
+    "en": "While you connect: Stay with someone you trust or let them know where you are. Keep calling if the line is busy. You do not have to go through this alone.",
+    "sw": "Wakati unaposubiri: Kaa na mtu unayemwamini au mjulishe mahali ulipo. Endelea kupiga simu ikiwa laini ina shughuli nyingi. Hauko peke yako."
+  },
+  "helplines": [
+    {
+      "id": "krcs",
+      "name": "Kenya Red Cross Tele-Counselling",
+      "for": "Emotional support, tele-counselling, and general crisis help",
+      "needs": ["overwhelmed", "suicidal"],
+      "tel": "1199",
+      "sms": null,
+      "whatsapp": null,
+      "hours": "Confirm before launch",
+      "cost": "Toll-free",
+      "last_verified": "2026-11-19",
+      "source": "https://www.redcross.or.ke"
+    },
+    {
+      "id": "befrienders",
+      "name": "Befrienders Kenya",
+      "for": "Suicide prevention, emotional distress, and crisis listening",
+      "needs": ["overwhelmed", "suicidal"],
+      "tel": "+254722178177",
+      "sms": "+254722178177",
+      "whatsapp": "254722178177",
+      "hours": "Mon to Fri, 9am to 5pm",
+      "cost": "Free",
+      "last_verified": "2026-11-19",
+      "source": "https://findahelpline.com/organizations/befrienders-kenya"
+    },
+    {
+      "id": "childline",
+      "name": "Childline Kenya",
+      "for": "Children, young people, and child protection assistance",
+      "needs": ["child"],
+      "tel": "116",
+      "sms": null,
+      "whatsapp": "254722116116",
+      "hours": "24 hours",
+      "cost": "Toll-free call",
+      "last_verified": "2026-11-19",
+      "source": "https://migecah.go.ke/node/337"
+    },
+    {
+      "id": "gbv-hak",
+      "name": "National GBV Helpline (HAK 1195)",
+      "for": "Gender-based violence reporting, crisis intervention, and rescue",
+      "needs": ["abuse"],
+      "tel": "1195",
+      "sms": null,
+      "whatsapp": null,
+      "hours": "24 hours",
+      "cost": "Toll-free",
+      "last_verified": "2026-11-19",
+      "source": "https://migecah.go.ke/gbv-prevention-and-response"
+    },
+    {
+      "id": "gvrc",
+      "name": "Gender Violence Recovery Centre (GVRC)",
+      "for": "Survivors of gender-based violence (medical & psychosocial care)",
+      "needs": ["abuse"],
+      "tel": "0800720565",
+      "sms": null,
+      "whatsapp": null,
+      "hours": "Toll-free line reported 24/7 (HQ: +254 719 638 006)",
+      "cost": "Toll-free",
+      "last_verified": "2026-11-19",
+      "source": "https://nascop.or.ke/wp-content/uploads/2025/08/NASCOP_FAQ_GBV_PRINT-COPY-1-2-compressed.pdf"
+    },
+    {
+      "id": "nacada",
+      "name": "NACADA Helpline",
+      "for": "Substance and alcohol use support and treatment facility referrals",
+      "needs": ["substance"],
+      "tel": "1192",
+      "sms": null,
+      "whatsapp": null,
+      "hours": "24/7",
+      "cost": "Toll-free",
+      "last_verified": "2026-11-19",
+      "source": "https://chat.findahelpline.com/organizations/nacada-toll-free-helpline-49a8cb80-78a1-49da-9f4d-69bd71e85253"
+    },
+    {
+      "id": "huduma",
+      "name": "Huduma Kenya Tele-Counselling",
+      "for": "Stress, anxiety, grief, and general psychological support",
+      "needs": ["overwhelmed"],
+      "tel": null,
+      "sms": null,
+      "whatsapp": "254747191919",
+      "hours": "Confirm before launch",
+      "cost": "Free (standard data rates apply)",
+      "last_verified": "2026-11-19",
+      "source": "https://k24.digital/lifestyle/mental-wellnes/huduma-kenya-unveils-whatsapp-number-for-mental-health-counselling-service"
+    },
+    {
+      "id": "lvct",
+      "name": "LVCT Health Helpline",
+      "for": "General counselling and psychosocial support",
+      "needs": ["overwhelmed"],
+      "tel": "1190",
+      "sms": null,
+      "whatsapp": null,
+      "hours": "Confirm before launch",
+      "cost": "Toll-free",
+      "last_verified": "2026-11-19",
+      "source": "https://nascop.or.ke/wp-content/uploads/2025/08/NASCOP_FAQ_GBV_PRINT-COPY-1-2-compressed.pdf"
+    }
+  ]
+}

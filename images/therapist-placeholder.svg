@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5ECE9"/>
+      <stop offset="100%" stop-color="#E2D1CC"/>
+    </linearGradient>
+    <linearGradient id="avatarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A56552"/>
+      <stop offset="100%" stop-color="#7B3E2D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bgGrad)"/>
+  <circle cx="400" cy="380" r="150" fill="url(#avatarGrad)"/>
+  <path d="M180 820 C180 620, 260 550, 400 550 C540 550, 620 620, 620 820 Z" fill="url(#avatarGrad)"/>
+  <rect x="150" y="860" width="500" height="60" rx="30" fill="#9B5642" opacity="0.9"/>
+  <text x="400" y="900" font-family="Outfit, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF" text-anchor="middle">
+    Practitioner Photo Placeholder (800x1000)
+  </text>
+</svg>
