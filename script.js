@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     }
 
-    // 6. Scroll Animations using IntersectionObserver
+    // 6. High-Craft Cinematic Scroll Animations using IntersectionObserver
     if (!prefersReducedMotion && 'IntersectionObserver' in window) {
         const scrollObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
@@ -288,13 +288,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }, {
             root: null,
             rootMargin: '0px 0px -40px 0px',
-            threshold: 0.1
+            threshold: 0.12
         });
 
-        document.querySelectorAll('.animate-on-scroll').forEach(element => {
-            const rect = element.getBoundingClientRect();
-            if (rect.top < window.innerHeight && rect.bottom > 0) {
-                // Instantly mark above-the-fold elements as visible so they glide in without blank flash
+        const animElements = document.querySelectorAll('.animate-on-scroll, .animate-slide-left, .animate-slide-right, .animate-scale');
+        animElements.forEach(element => {
+            // Only trigger immediate reveal for elements strictly within the hero section on first render
+            if (element.closest('#home')) {
                 requestAnimationFrame(() => {
                     element.classList.add('is-visible');
                 });

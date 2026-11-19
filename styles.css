@@ -1842,38 +1842,110 @@ img {
     }
 }
 
-/* --- Progressive Scroll Animations (Visible if JS fails) --- */
-.animate-on-scroll {
+/* --- High-Craft Cinematic Scroll Animations (Progressive Enhancement) --- */
+.animate-on-scroll,
+.animate-slide-left,
+.animate-slide-right,
+.animate-scale {
     opacity: 1;
     transform: none;
+    filter: none;
 }
 
 .js-ready .animate-on-scroll {
     opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.8s var(--ease-spring), transform 0.8s var(--ease-spring);
-    will-change: opacity, transform;
+    transform: translateY(32px) scale(0.97);
+    filter: blur(5px);
+    transition: opacity 0.85s var(--ease-spring),
+                transform 0.85s var(--ease-spring),
+                filter 0.75s var(--ease-spring);
+    will-change: opacity, transform, filter;
 }
 
-.js-ready .animate-on-scroll.is-visible {
+/* Slide in from Left with Depth */
+.js-ready .animate-slide-left {
+    opacity: 0;
+    transform: translateX(-36px) scale(0.96);
+    filter: blur(6px);
+    transition: opacity 0.9s var(--ease-spring),
+                transform 0.9s var(--ease-spring),
+                filter 0.8s var(--ease-spring);
+    will-change: opacity, transform, filter;
+}
+
+/* Slide in from Right with Depth */
+.js-ready .animate-slide-right {
+    opacity: 0;
+    transform: translateX(36px) scale(0.96);
+    filter: blur(6px);
+    transition: opacity 0.9s var(--ease-spring),
+                transform 0.9s var(--ease-spring),
+                filter 0.8s var(--ease-spring);
+    will-change: opacity, transform, filter;
+}
+
+/* Tactile Scale / Pop Expansion for Cards */
+.js-ready .animate-scale {
+    opacity: 0;
+    transform: translateY(28px) scale(0.91);
+    filter: blur(8px);
+    transition: opacity 0.85s var(--ease-spring),
+                transform 0.85s var(--ease-spring),
+                filter 0.75s var(--ease-spring);
+    will-change: opacity, transform, filter;
+}
+
+/* Fully Revealed Settled State */
+.js-ready .animate-on-scroll.is-visible,
+.js-ready .animate-slide-left.is-visible,
+.js-ready .animate-slide-right.is-visible,
+.js-ready .animate-scale.is-visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) translateX(0) scale(1);
+    filter: blur(0px);
 }
 
+/* Spring Icon Micro-Animation when card scrolls into view */
+.js-ready .service-card.is-visible .service-icon,
+.js-ready .step-card.is-visible .step-number {
+    animation: iconSpringPop 0.65s var(--ease-spring) 0.15s backwards;
+}
+
+@keyframes iconSpringPop {
+    0% {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+
+    65% {
+        transform: scale(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Stagger Delays for Fluid Cascades */
 .delay-1 {
-    transition-delay: 0.12s;
+    transition-delay: 0.09s !important;
 }
 
 .delay-2 {
-    transition-delay: 0.22s;
+    transition-delay: 0.18s !important;
 }
 
 .delay-3 {
-    transition-delay: 0.32s;
+    transition-delay: 0.27s !important;
 }
 
 .delay-4 {
-    transition-delay: 0.42s;
+    transition-delay: 0.36s !important;
+}
+
+.delay-5 {
+    transition-delay: 0.45s !important;
 }
 
 /* --- Legal Pages Styling (privacy.html, terms.html, telehealth-consent.html) --- */
@@ -2012,15 +2084,22 @@ img {
     }
 
     .animate-on-scroll,
+    .animate-slide-left,
+    .animate-slide-right,
+    .animate-scale,
     .js-ready .animate-on-scroll,
+    .js-ready .animate-slide-left,
+    .js-ready .animate-slide-right,
+    .js-ready .animate-scale,
     .credentials-badge,
-
-        .scroll-top-btn,
-        .mobile-menu-btn .icon-close {
-            opacity: 1 !important;
-            transform: none !important;
-            animation: none !important;
-        }
+    .scroll-top-btn,
+    .mobile-menu-btn .icon-close {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        animation: none !important;
+        transition: none !important;
+    }
     }
 
     @keyframes drawerSlideDown {
