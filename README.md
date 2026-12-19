@@ -13,7 +13,9 @@ A fast, accessible (WCAG AA), responsive, and culturally grounded website templa
 - **Crisis & Verified Helplines Feature:** Persistent "Need help now?" top bar, quick exit button for privacy, filter chips by need (overwhelmed, abuse, a child, substance use), and verified Kenyan crisis lines (`1199`, `+254 722 178 177`, `116`, `1195`, `1192`).
 - **Single Config Customisation (`config.js`):** All practitioner details, credentials, bio, contacts, services, and booking links live in one place. No hunting through HTML.
 - **Working Contact & Booking System:** Functional form wired to Formspree, honeypot spam protection, client-side validation, required Kenya Data Protection Act consent checkbox, Cal.com scheduling in East Africa Time (EAT), and WhatsApp click-to-chat.
-- **Accessible & Lightweight:** WCAG 2.1 AA compliant, keyboard usable with skip link, native `<details>/<summary>` FAQ accordion, inline SVG icons, progressive enhancement for animations, and system fonts fallback (zero heavy frameworks or build steps).
+- **Accessible & Lightweight:** WCAG 2.1 AA compliant, keyboard usable with skip link and a `<main>` landmark, native `<details>/<summary>` FAQ accordion, inline SVG icons, and system fonts fallback (zero heavy frameworks or build steps).
+- **Fluid GSAP Motion (`animations.js`):** Self-hosted GSAP + ScrollTrigger (`vendor/gsap/`, no CDN). Includes a word-by-word hero headline reveal, a breathing organic hero shape with floating cards and pointer parallax, batched card reveals, a scroll-drawn "How it works" track, a curtain reveal on the portrait, a scroll-scrubbed quote, smooth FAQ height, magnetic CTAs, card spotlights and a scroll progress bar. It is progressive enhancement: with `prefers-reduced-motion` nothing moves; if GSAP fails to load, a lightweight IntersectionObserver fallback takes over; with no JavaScript, all content is visible.
+- **SEO Ready:** Keyword-led title and description, canonical URL, robots meta, Open Graph and Twitter cards with a 1200×630 PNG (`images/og-image.png`), web manifest and touch icon, sitemap, and JSON-LD for `WebSite`, `MedicalBusiness` (opening hours, services, area served, `sameAs`), `Person` and `FAQPage`. The static HTML carries the real copy so crawlers see it without JavaScript.
 - **Responsive Across All Viewports:** Tested at 360px, 390px, 768px, 1024px, and 1440px with fluid type scaling (`clamp()`) and touch targets ≥44×44px.
 
 ---
@@ -44,6 +46,10 @@ const SITE_CONFIG = {
     // ...
 };
 ```
+
+**What `config.js` controls:** practice name, hero badge, tagline and sub-tagline, the crisis bar (`showCrisisTopbar`), practitioner profile, bio, credentials and quote, the Services cards *and* the contact-form dropdown (`services`, with icons `brain`, `heart`, `people`, `laptop`, `leaf`, `sun`, `shield` and `chat`), contact email, location and hours, booking and WhatsApp links, the Formspree endpoint, social links (an empty value hides that icon), and the helplines data path. Practitioner, email, phone, services and social values are also synced into the JSON-LD structured data.
+
+> **SEO tip:** Search engines read the static HTML first, so after editing `config.js`, also update the matching default text in `index.html` (hero, services, about, and the JSON-LD block including `openingHoursSpecification`). Then regenerate `images/og-image.png` if your practice name changes.
 
 ### 2. Add Your Photo
 1. Save your portrait (WebP or AVIF recommended, 800×1000px, aspect ratio 4:5) into the `images/` folder (e.g. `images/therapist.webp`).

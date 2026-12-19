@@ -1,75 +1,173 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 0. Template Hydration from config.js (T1 - Single Config Source)
-    if (typeof SITE_CONFIG !== 'undefined') {
-        const p = SITE_CONFIG.practitioner;
-        if (p) {
-            const greetingEl = document.getElementById('practitionerGreeting');
-            if (greetingEl && p.bioGreeting) greetingEl.textContent = p.bioGreeting;
+    const cfg = typeof SITE_CONFIG !== 'undefined' ? SITE_CONFIG : {};
+    const root = document.documentElement;
 
-            const subtitleEl = document.getElementById('practitionerSubtitle');
-            if (subtitleEl && p.bioSubtitle) subtitleEl.textContent = p.bioSubtitle;
+    // Read a dotted path such as "contact.hours" from the config object
+    const getPath = (obj, path) => path.split('.').reduce((acc, key) => (acc == null ? undefined : acc[key]), obj);
 
-            const licenceBadgeEl = document.getElementById('practitionerLicenceBadge');
-            if (licenceBadgeEl && p.registrationNumber) {
-                licenceBadgeEl.textContent = `Licence: ${p.registrationNumber}`;
-            }
+    // Build an element with text content only (never innerHTML for config strings)
+    const el = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+    };
 
-            const bodyBadgeEl = document.getElementById('practitionerBodyBadge');
-            if (bodyBadgeEl && p.registrationBody) {
-                bodyBadgeEl.textContent = p.registrationBody;
-            }
+    // Inline SVG icon set for config-driven service cards
+    const SERVICE_ICONS = {
+        brain: '<path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"></path>',
+        heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"></path>',
+        people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
+        laptop: '<rect width="18" height="12" x="3" y="4" rx="2"></rect><line x1="2" x2="22" y1="20" y2="20"></line><line x1="12" y1="8" x2="12" y2="12"></line><line x1="10" y1="10" x2="14" y2="10"></line>',
+        leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>',
+        sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
+        chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>'
+    };
+    const iconSvg = (name, size = 28) =>
+        `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SERVICE_ICONS[name] || SERVICE_ICONS.leaf}</svg>`;
 
-            const degreesEl = document.getElementById('practitionerDegrees');
-            if (degreesEl && p.degrees) degreesEl.textContent = p.degrees;
+    // 0. Template Hydration from config.js (single source of truth)
+    // 0a. Simple text bindings: <el data-config-text="contact.hours">
+    document.querySelectorAll('[data-config-text]').forEach(node => {
+        const value = getPath(cfg, node.getAttribute('data-config-text'));
+        if (typeof value === 'string' && value.trim()) node.textContent = value;
+    });
 
-            const regEl = document.getElementById('practitionerRegistration');
-            if (regEl && p.registrationNumber) {
-                regEl.textContent = `Registered with KCPA (Reg: ${p.registrationNumber})`;
-            }
+    // 0b. Crisis top bar visibility
+    const crisisTopbar = document.getElementById('crisisTopbar') || document.querySelector('.crisis-topbar');
+    if (crisisTopbar) {
+        crisisTopbar.hidden = cfg.showCrisisTopbar === false;
+        crisisTopbar.style.removeProperty('display');
+    }
 
-            const bioContainer = document.getElementById('practitionerBio');
-            if (bioContainer && Array.isArray(p.bioParagraphs) && p.bioParagraphs.length > 0) {
-                bioContainer.innerHTML = p.bioParagraphs.map(para => `<p>${para}</p>`).join('');
-            }
+    // 0c. Practitioner profile
+    const p = cfg.practitioner;
+    if (p) {
+        const setText = (id, value) => {
+            const node = document.getElementById(id);
+            if (node && value) node.textContent = value;
+        };
+        setText('practitionerGreeting', p.bioGreeting);
+        setText('practitionerSubtitle', p.bioSubtitle);
+        setText('practitionerBodyBadge', p.registrationBody);
+        setText('practitionerDegrees', p.degrees);
+        setText('approachQuote', p.approachQuote);
+        if (p.registrationNumber) {
+            setText('practitionerLicenceBadge', `Licence: ${p.registrationNumber}`);
+            setText('practitionerRegistration', `Registered with KCPA (Reg: ${p.registrationNumber})`);
+        }
 
-            const photoEl = document.getElementById('about-img');
-            if (photoEl && p.photoUrl) {
-                photoEl.src = p.photoUrl;
-                if (p.photoAlt) photoEl.alt = p.photoAlt;
-            }
+        const bioContainer = document.getElementById('practitionerBio');
+        if (bioContainer && Array.isArray(p.bioParagraphs) && p.bioParagraphs.length > 0) {
+            bioContainer.replaceChildren(...p.bioParagraphs.map(text => el('p', null, text)));
+        }
 
-            // Enrich JSON-LD schema dynamically from SITE_CONFIG (S2)
-            const jsonLdScript = document.querySelector('script[type="application/ld+json"]');
-            if (jsonLdScript) {
-                try {
-                    const schema = JSON.parse(jsonLdScript.textContent);
-                    if (schema && schema['@graph']) {
-                        const org = schema['@graph'].find(item => item['@type'] === 'MedicalBusiness');
-                        const person = schema['@graph'].find(item => item['@type'] === 'Person');
-                        if (org && SITE_CONFIG.contact) {
-                            if (SITE_CONFIG.contact.email) org.email = SITE_CONFIG.contact.email;
-                            if (SITE_CONFIG.whatsapp && SITE_CONFIG.whatsapp.number) {
-                                org.telephone = '+' + SITE_CONFIG.whatsapp.number;
-                            }
-                        }
-                        if (person && p) {
-                            if (p.fullName) person.name = p.fullName;
-                            if (p.title) person.jobTitle = p.title;
-                            if (p.degrees) person.alumniOf = p.degrees;
-                        }
-                        jsonLdScript.textContent = JSON.stringify(schema, null, 2);
-                    }
-                } catch (e) {
-                    console.debug('JSON-LD sync error', e);
-                }
-            }
+        const photoEl = document.getElementById('about-img');
+        if (photoEl && p.photoUrl) {
+            photoEl.src = p.photoUrl;
+            if (p.photoAlt) photoEl.alt = p.photoAlt;
         }
     }
 
-    // 1. Progressive Enhancement: enable scroll animations only when JS is active
+    // 0d. Services grid + contact form dropdown
+    const servicesGrid = document.getElementById('servicesGrid');
+    if (servicesGrid && Array.isArray(cfg.services) && cfg.services.length > 0) {
+        servicesGrid.replaceChildren(...cfg.services.map(service => {
+            const card = el('article', 'service-card animate-scale');
+            if (service.id) card.dataset.service = service.id;
+            const icon = el('div', 'service-icon');
+            icon.innerHTML = iconSvg(service.icon);
+            card.append(icon, el('h3', null, service.title), el('p', null, service.description));
+            return card;
+        }));
+
+        const serviceSelect = document.getElementById('service');
+        if (serviceSelect) {
+            const options = [
+                ['consultation', (cfg.booking && cfg.booking.consultationTitle) || 'Free 15-Minute Consultation'],
+                ['individual', 'Individual Online Therapy'],
+                ...cfg.services.map(s => [s.id || s.title, s.title]),
+                ['other', 'General Inquiry']
+            ];
+            serviceSelect.replaceChildren(...options.map(([value, label]) => {
+                const option = el('option', null, label);
+                option.value = value;
+                return option;
+            }));
+        }
+    }
+
+    // 0e. Contact email
+    const contactEmailLink = document.getElementById('contactEmailLink');
+    if (contactEmailLink && cfg.contact && cfg.contact.email) {
+        contactEmailLink.href = `mailto:${cfg.contact.email}`;
+        contactEmailLink.textContent = cfg.contact.email;
+    }
+
+    // 0f. Social links: point at configured URLs, hide any left empty
+    if (cfg.socialLinks) {
+        document.querySelectorAll('[data-social]').forEach(link => {
+            const url = cfg.socialLinks[link.getAttribute('data-social')];
+            if (url) {
+                link.href = url;
+            } else {
+                link.remove();
+            }
+        });
+    }
+
+    // 0g. Keep JSON-LD structured data in sync with the config
+    const jsonLdScript = document.getElementById('structuredData');
+    if (jsonLdScript) {
+        try {
+            const schema = JSON.parse(jsonLdScript.textContent);
+            const graph = schema['@graph'] || [];
+            const byId = suffix => graph.find(item => typeof item['@id'] === 'string' && item['@id'].endsWith(suffix));
+            const org = byId('#organization');
+            const person = byId('#practitioner');
+
+            if (org) {
+                if (cfg.practiceName) org.name = cfg.practiceName;
+                if (cfg.contact && cfg.contact.email) org.email = cfg.contact.email;
+                if (cfg.whatsapp && cfg.whatsapp.number) org.telephone = '+' + cfg.whatsapp.number;
+                if (Array.isArray(cfg.services) && cfg.services.length) {
+                    org.availableService = [{ '@type': 'MedicalTherapy', name: 'Individual Online Psychotherapy' }]
+                        .concat(cfg.services.map(s => ({ '@type': 'MedicalTherapy', name: s.title })));
+                }
+                if (cfg.socialLinks) org.sameAs = Object.values(cfg.socialLinks).filter(Boolean);
+            }
+            if (person && p) {
+                if (p.fullName) person.name = p.fullName;
+                if (p.title) person.jobTitle = p.title;
+                if (p.degrees && person.hasCredential) person.hasCredential.name = p.degrees;
+                if (p.registrationBody && person.memberOf) person.memberOf.name = p.registrationBody;
+            }
+            jsonLdScript.textContent = JSON.stringify(schema);
+        } catch (e) {
+            console.debug('JSON-LD sync error', e);
+        }
+    }
+
+    // 1. Motion mode. With GSAP present, animations.js owns all motion, including the
+    //    reduced-motion variant (via gsap.matchMedia, so it also reacts to mid-visit changes).
+    //    Without GSAP, fall back to IntersectionObserver reveals.
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!prefersReducedMotion) {
-        document.documentElement.classList.add('js-ready');
+    const gsapAvailable = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
+    if (gsapAvailable) {
+        root.classList.add('motion-live');
+    } else if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+        root.classList.add('js-ready', 'motion-live');
+    } else {
+        root.classList.remove('js-motion');
+    }
+
+    // 1b. Compact header once the page is scrolled
+    const siteHeader = document.getElementById('siteHeader');
+    if (siteHeader) {
+        const updateHeader = () => siteHeader.classList.toggle('is-scrolled', window.scrollY > 24);
+        window.addEventListener('scroll', updateHeader, { passive: true });
+        updateHeader();
     }
 
     // 2. Set Current Year in Footer
@@ -182,6 +280,9 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
             helplinesGrid.appendChild(card);
         });
+
+        // Let animations.js stagger the freshly rendered cards
+        document.dispatchEvent(new CustomEvent('helplines:rendered', { detail: { grid: helplinesGrid } }));
     }
 
     function filterHelplines(selectedNeed) {
@@ -215,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Fetch helplines data
     if (helplinesGrid) {
-        fetch('helplines.json')
+        fetch(cfg.helplinesPath || 'helplines.json')
             .then(res => {
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return res.json();
@@ -267,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div class="helpline-meta">
                             <div class="helpline-meta-row">
-                                <span><strong>Hours:</strong> 24 hours</span>
+                                <span><strong>Hours:</strong> Confirm before launch</span>
                                 <span><strong>Cost:</strong> Toll-free call</span>
                             </div>
                         </div>
@@ -276,8 +377,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     }
 
-    // 6. High-Craft Cinematic Scroll Animations using IntersectionObserver
-    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    // 6. Fallback scroll reveals using IntersectionObserver (only when GSAP is unavailable;
+    //    the GSAP timeline lives in animations.js)
+    if (root.classList.contains('js-ready')) {
         const scrollObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -291,7 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
             threshold: 0.12
         });
 
-        const animElements = document.querySelectorAll('.animate-on-scroll, .animate-slide-left, .animate-slide-right, .animate-scale');
+        const animElements = document.querySelectorAll('.animate-on-scroll, .animate-slide-left, .animate-slide-right, .animate-scale, [data-hero]');
         animElements.forEach(element => {
             // Only trigger immediate reveal for elements strictly within the hero section on first render
             if (element.closest('#home')) {
@@ -344,7 +446,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 7. Booking & WhatsApp Dynamic Configuration (C3, C4)
-    const cfg = typeof SITE_CONFIG !== 'undefined' ? SITE_CONFIG : {};
     const bookingUrl = cfg.booking?.url || cfg.bookingUrl || "https://cal.com/placeholder-therapist/15min";
     const whatsappNum = cfg.whatsapp?.number || cfg.whatsappNumber || "254700000000";
     const whatsappMsg = cfg.whatsapp?.prefillMessage || cfg.whatsappPrefillMessage || "Hello, I would like to inquire about booking a therapy consultation with Mental Matters Africa.";

@@ -10,7 +10,10 @@ const SITE_CONFIG = {
     practiceName: "Mental Matters Africa",
     tagline: "Nurturing Your Mind, Wherever You Are.",
     subTagline: "Compassionate, culturally grounded, and confidential psychological support. Connecting with you digitally from Kenya to help you navigate life's challenges and discover your inner resilience.",
-    heroBadge: "Remote Therapy & Counseling",
+    heroBadge: "Remote Therapy & Counselling",
+
+    // Show the persistent "Need help now?" emergency bar above the navigation (recommended: true)
+    showCrisisTopbar: true,
 
     // 2. Practitioner Profile (No hardcoded therapist details in HTML)
     practitioner: {
@@ -31,7 +34,8 @@ const SITE_CONFIG = {
         photoAlt: "Portrait of the licensed psychologist"
     },
 
-    // 3. Areas of Focus / Services
+    // 3. Areas of Focus / Services (rendered into the Services grid and the contact form dropdown)
+    //    Available icons: brain, heart, people, laptop, leaf, sun, shield, chat
     services: [
         {
             id: "anxiety",
@@ -64,7 +68,7 @@ const SITE_CONFIG = {
         email: "hello@mentalmattersafrica.com",
         location: "Based in Nairobi, Kenya",
         locationSubtext: "Available Worldwide Online",
-        hours: "Mon - Fri: 9:00 AM - 6:00 PM (EAT)",
+        hours: "Mon - Fri: 9:00 AM - 6:00 PM (EAT)",   // Keep the JSON-LD openingHoursSpecification in index.html in sync
         timeZone: "East Africa Time (EAT, UTC+3)"
     },
 
@@ -82,7 +86,7 @@ const SITE_CONFIG = {
 
     formspreeEndpoint: "https://formspree.io/f/xvgzplaceholder", // [TODO: Replace with your Formspree form ID]
 
-    // 6. Social Links
+    // 6. Social Links (leave a value empty "" to hide that icon)
     socialLinks: {
         instagram: "https://instagram.com/mentalmattersafrica",
         linkedin: "https://linkedin.com/company/mentalmattersafrica",
