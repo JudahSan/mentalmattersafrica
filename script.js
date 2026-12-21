@@ -161,6 +161,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
         root.classList.remove('js-motion');
     }
+    // The brand intro needs GSAP; without it, drop the pre-paint cover straight away
+    if (!gsapAvailable) root.classList.remove('intro-pending');
 
     // 1b. Compact header once the page is scrolled
     const siteHeader = document.getElementById('siteHeader');
@@ -181,28 +183,75 @@ document.addEventListener('DOMContentLoaded', () => {
     const navLinks = document.getElementById('nav-links') || document.querySelector('.nav-links');
 
     if (mobileMenuBtn && navLinks) {
-        mobileMenuBtn.addEventListener('click', () => {
-            const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
-            mobileMenuBtn.setAttribute('aria-expanded', String(!isExpanded));
-            navLinks.classList.toggle('active');
-        });
+        const headerEl = document.getElementById('siteHeader');
+        const backdrop = document.createElement('div');
+        backdrop.className = 'menu-backdrop';
+        backdrop.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(backdrop);
 
-        // Close on link click
+        // Row index drives the staggered entrance in CSS
+        [...navLinks.children].forEach((li, i) => li.style.setProperty('--i', i));
+
+        const isOpen = () => navLinks.classList.contains('active');
+        const focusables = () => [mobileMenuBtn, ...navLinks.querySelectorAll('a')];
+
+        const setMenu = (open, { returnFocus = false } = {}) => {
+            if (open === isOpen()) return;
+            if (open && headerEl) {
+                // The sheet floats just below the header, whatever state (pill or full) it is in
+                root.style.setProperty('--drawer-top', `${Math.round(headerEl.getBoundingClientRect().bottom + 8)}px`);
+            }
+            navLinks.classList.toggle('active', open);
+            root.classList.toggle('menu-open', open);
+            mobileMenuBtn.setAttribute('aria-expanded', String(open));
+            mobileMenuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+            if (open) {
+                const first = navLinks.querySelector('a');
+                if (first) first.focus({ preventScroll: true });
+            } else if (returnFocus) {
+                mobileMenuBtn.focus({ preventScroll: true });
+            }
+        };
+
+        // Page scroll lock while open. Captured on window so it runs before Lenis' own wheel
+        // listener; gestures inside the sheet still scroll it when it is taller than the screen.
+        const blockPageScroll = e => {
+            if (!isOpen()) return;
+            const inSheet = navLinks.contains(e.target) && navLinks.scrollHeight > navLinks.clientHeight;
+            if (inSheet) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+        };
+        window.addEventListener('wheel', blockPageScroll, { passive: false, capture: true });
+        window.addEventListener('touchmove', blockPageScroll, { passive: false, capture: true });
+
+        mobileMenuBtn.setAttribute('aria-label', 'Open navigation menu');
+        mobileMenuBtn.addEventListener('click', () => setMenu(!isOpen()));
+        backdrop.addEventListener('click', () => setMenu(false));
+
+        // Close on link click (in-page scrolling then continues as normal)
         navLinks.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('active');
-                mobileMenuBtn.setAttribute('aria-expanded', 'false');
-            });
+            link.addEventListener('click', () => setMenu(false));
         });
 
-        // Close on Escape key press
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && navLinks.classList.contains('active')) {
-                navLinks.classList.remove('active');
-                mobileMenuBtn.setAttribute('aria-expanded', 'false');
-                mobileMenuBtn.focus();
+            if (!isOpen()) return;
+            if (e.key === 'Escape') {
+                setMenu(false, { returnFocus: true });
+            } else if (e.key === 'Tab') {
+                // Keep keyboard focus inside the open menu (button + links)
+                const items = focusables();
+                const first = items[0];
+                const last = items[items.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
             }
         });
+
+        // Growing past the drawer breakpoint closes it, so desktop never inherits a locked page
+        const desktopQuery = window.matchMedia('(min-width: 1025px)');
+        const onBreakpoint = () => { if (desktopQuery.matches) setMenu(false); };
+        if (desktopQuery.addEventListener) desktopQuery.addEventListener('change', onBreakpoint);
     }
 
     // 4. Quick Exit ("Leave site quickly" - H9)
@@ -429,10 +478,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         scrollTopBtn.addEventListener('click', () => {
             const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({
-                top: 0,
-                behavior: prefersReduced ? 'auto' : 'smooth'
-            });
+            // animations.js exposes the Lenis instance while smooth scrolling is active
+            if (window.mmaLenis && !prefersReduced) {
+                window.mmaLenis.scrollTo(0, { duration: 1.4 });
+            } else {
+                window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+            }
 
             // Return focus to top skip link for accessible keyboard / screen-reader navigation
             const skipLink = document.querySelector('.skip-link');
