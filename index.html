@@ -11,6 +11,17 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <link rel="canonical" href="https://www.mentalmattersafrica.com/">
     <meta name="theme-color" content="#9B5642">
+    <!-- Theme: saved choice, else the device setting. Runs before first paint so it never flashes. -->
+    <script>
+        (function () {
+            var theme;
+            try { theme = localStorage.getItem('mma-theme'); } catch (e) {}
+            if (theme !== 'dark' && theme !== 'light') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <meta name="format-detection" content="telephone=no">
 
     <!-- Progressive-enhancement flag: set before first paint so animated content never flashes.
@@ -108,29 +119,11 @@
             { "@type": "MedicalTherapy", "name": "Relationship Dynamics" },
             { "@type": "MedicalTherapy", "name": "Digital Wellness" }
           ],
-          "founder": { "@id": "https://www.mentalmattersafrica.com/#practitioner" },
           "sameAs": [
             "https://instagram.com/mentalmattersafrica",
             "https://linkedin.com/company/mentalmattersafrica",
             "https://twitter.com/mentalmattersafrica"
           ]
-        },
-        {
-          "@type": "Person",
-          "@id": "https://www.mentalmattersafrica.com/#practitioner",
-          "name": "Amani [SURNAME]",
-          "jobTitle": "Licensed Clinical Psychologist",
-          "url": "https://www.mentalmattersafrica.com/#about",
-          "worksFor": { "@id": "https://www.mentalmattersafrica.com/#organization" },
-          "hasCredential": {
-            "@type": "EducationalOccupationalCredential",
-            "credentialCategory": "degree",
-            "name": "MSc in Clinical Psychology [INSTITUTION]"
-          },
-          "memberOf": {
-            "@type": "Organization",
-            "name": "Kenya Counselling & Psychological Association (KCPA)"
-          }
         },
         {
           "@type": "FAQPage",
@@ -203,7 +196,7 @@
                     <span class="logo-text">Mental Matters <span class="highlight">Africa</span></span>
                 </a>
 
-                <ul class="nav-links" id="nav-links" data-lenis-prevent>
+                <ul class="nav-links" id="nav-links">
                     <li class="nav-item-mobile-only"><a href="#home">Home</a></li>
                     <li><a href="#services">Services</a></li>
                     <li><a href="#how-it-works">How It Works</a></li>
@@ -217,12 +210,17 @@
                     </li>
                 </ul>
 
-                <a href="#contact" class="btn btn-primary nav-cta magnetic">Book a Session</a>
-
-                <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
-                    <svg class="icon-bars" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                    <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </button>
+                <div class="nav-actions">
+                    <a href="#contact" class="btn btn-primary nav-cta magnetic">Book a Session</a>
+                    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+                        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+                        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+                    </button>
+                    <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+                        <svg class="icon-bars" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                        <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
             </div>
         </nav>
         <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress-bar"></span></div>
@@ -252,20 +250,15 @@
 
         <div class="container hero-content">
             <div class="hero-text">
-                <p class="badge" data-hero data-config-text="heroBadge">Remote Therapy &amp; Counselling</p>
                 <h1 id="heroTitle" class="hero-title" data-hero data-config-text="tagline">Nurturing Your Mind, Wherever You Are.</h1>
-                <p class="hero-lead" data-hero data-config-text="subTagline">Compassionate, culturally grounded, and confidential psychological support. Connecting with you digitally from Kenya to help you navigate life's challenges and discover your inner resilience.</p>
+                <p class="hero-lead" data-hero data-config-text="subTagline">Online therapy from Kenya for anxiety, stress, relationships and big life changes. Start with a free 15-minute call and see if it feels right.</p>
                 <div class="hero-actions" data-hero>
                     <a href="#contact" class="btn btn-primary btn-lg magnetic">Book a Free Consultation</a>
-                    <a href="#about" class="btn btn-ghost btn-lg">Meet Your Therapist
+                    <a href="#about" class="btn btn-ghost btn-lg">About Your Therapist
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </a>
                 </div>
-                <ul class="hero-trust" data-hero>
-                    <li>Licensed &amp; KCPA registered</li>
-                    <li>100% confidential</li>
-                    <li>Online, wherever you are</li>
-                </ul>
+                <p class="hero-trust" data-hero>Private online sessions with a licensed psychologist in Kenya.</p>
             </div>
         </div>
 
@@ -291,9 +284,8 @@
     <section id="services" class="services section-padding" aria-labelledby="servicesTitle">
         <div class="container">
             <div class="section-header animate-on-scroll">
-                <p class="badge">Areas of Focus</p>
                 <h2 id="servicesTitle">How I Can Support You</h2>
-                <p>Tailored remote sessions designed to meet you exactly where you are.</p>
+                <p>These are common reasons people get in touch. Yours doesn't have to be on the list.</p>
             </div>
 
             <div class="services-grid" id="servicesGrid">
@@ -302,28 +294,28 @@
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"></path></svg>
                     </div>
                     <h3>Anxiety &amp; Stress</h3>
-                    <p>Learn practical tools to map your triggers, regulate your nervous system, and find calm in a fast-paced world.</p>
+                    <p>Work out what sets your anxiety off, and practise ways to settle yourself when it does.</p>
                 </article>
                 <article class="service-card animate-scale">
                     <div class="service-icon">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"></path></svg>
                     </div>
                     <h3>Life Transitions</h3>
-                    <p>Navigate career shifts, relationship changes, or moving to a new phase of life with clarity and confident support.</p>
+                    <p>A new job, a breakup, a move, a loss. Talk through what has changed and what you want to do next.</p>
                 </article>
                 <article class="service-card animate-scale">
                     <div class="service-icon">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     </div>
                     <h3>Relationship Dynamics</h3>
-                    <p>Improve communication, set healthy boundaries, and foster deeper connections with those who matter most.</p>
+                    <p>For the arguments that keep repeating, the boundaries that are hard to hold, and the things left unsaid.</p>
                 </article>
                 <article class="service-card animate-scale">
                     <div class="service-icon">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="12" x="3" y="4" rx="2"></rect><line x1="2" x2="22" y1="20" y2="20"></line><line x1="12" y1="8" x2="12" y2="12"></line><line x1="10" y1="10" x2="14" y2="10"></line></svg>
                     </div>
                     <h3>Digital Wellness</h3>
-                    <p>Addressing the unique modern challenges of screen fatigue, online boundary setting, and maintaining balance.</p>
+                    <p>For when your phone, work messages or social media are taking more out of you than they give back.</p>
                 </article>
             </div>
         </div>
@@ -333,9 +325,8 @@
     <section id="how-it-works" class="how-it-works section-padding" aria-labelledby="processTitle">
         <div class="container">
             <div class="section-header animate-on-scroll">
-                <p class="badge">The Process</p>
                 <h2 id="processTitle">How Remote Therapy Works</h2>
-                <p>A simple, secure, and collaborative path toward mental wellbeing.</p>
+                <p>A short call first, then regular sessions if you want to go ahead.</p>
             </div>
             <div class="steps-grid">
                 <div class="steps-track" aria-hidden="true"><span class="steps-track-fill"></span></div>
@@ -343,19 +334,19 @@
                     <span class="step-watermark" aria-hidden="true">01</span>
                     <div class="step-number" aria-hidden="true">1</div>
                     <h3>Free 15-Min Consultation</h3>
-                    <p>We connect for a brief, no-pressure discovery call. We'll discuss what brings you to therapy, answer any questions, and ensure we're a good fit.</p>
+                    <p>Tell me briefly what's going on and ask whatever you like. We'll both see whether it feels like a good fit.</p>
                 </div>
                 <div class="step-card animate-scale">
                     <span class="step-watermark" aria-hidden="true">02</span>
                     <div class="step-number" aria-hidden="true">2</div>
                     <h3>First Full Session</h3>
-                    <p>A collaborative 50-minute session where we explore your story, clarify personal goals, and map out your personalized therapeutic journey.</p>
+                    <p>We take 50 minutes to go through what's been happening and what you'd like to be different.</p>
                 </div>
                 <div class="step-card animate-scale">
                     <span class="step-watermark" aria-hidden="true">03</span>
                     <div class="step-number" aria-hidden="true">3</div>
-                    <h3>Ongoing Growth &amp; Care</h3>
-                    <p>Scheduled remote sessions at your pace. You'll gain practical tools, somatic grounding techniques, and steady support throughout your journey.</p>
+                    <h3>Regular Sessions</h3>
+                    <p>We meet online at a pace that suits you, and practise things you can use between sessions, such as grounding techniques.</p>
                 </div>
             </div>
         </div>
@@ -368,29 +359,29 @@
                 <div class="about-img-frame">
                     <!-- Photo is set from SITE_CONFIG.practitioner.photoUrl (WebP/AVIF, 800x1000px recommended) -->
                     <img src="images/therapist-placeholder.svg"
-                        alt="Portrait of the licensed psychologist" class="about-img" id="about-img"
+                        alt="Illustration of a leaf" class="about-img" id="about-img"
                         width="800" height="1000" loading="lazy" decoding="async">
                 </div>
 
-                <div class="credentials-badge">
+                <div class="credentials-badge" id="credentialsBadge" hidden>
                     <span class="reg-label">Registered Practitioner</span>
-                    <span class="reg-number" id="practitionerLicenceBadge">Licence: [LICENCE NUMBER]</span>
+                    <span class="reg-number" id="practitionerLicenceBadge"></span>
                     <span class="reg-body" id="practitionerBodyBadge">Kenya Counselling &amp; Psychological Association (KCPA)</span>
                 </div>
             </div>
             <div class="about-text animate-slide-right">
-                <p class="badge">Meet Your Therapist</p>
-                <h2 class="section-title" id="practitionerGreeting">Hello, I'm Amani [SURNAME].</h2>
-                <p class="subtitle" id="practitionerSubtitle">A Kenyan Psychologist passionate about holistic mental wellbeing.</p>
+                <h2 class="section-title" id="practitionerGreeting">Hello, and welcome.</h2>
+                <p class="subtitle" id="practitionerSubtitle">I'm a psychologist based in Nairobi, and I work online.</p>
                 <div id="practitionerBio">
-                    <p>As an African mental health professional, I understand the unique intersection of modern pressures, cultural expectations, and personal ambition. Mental Matters Africa provides a safe, non-judgmental space that honors your background while utilizing evidence-based psychological practices.</p>
-                    <p>Operating entirely remotely, I am dedicated to making quality mental healthcare accessible, flexible, and comfortable. Whether you're in Nairobi, across the continent, or beyond, we can work together to unlock your potential and peace of mind.</p>
+                    <p>Work, family and other people's expectations can pull you in different directions. This is a private place to talk that through, with someone who understands the cultural side of it too.</p>
+                    <p>Every session is online, so you can join from Nairobi, elsewhere on the continent or further away.</p>
+                    <p>My name, photo and registration details will be published here in 2027. Until then, use the free call to ask me anything you'd like to know.</p>
                 </div>
 
                 <ul class="about-credentials">
-                    <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg> <span id="practitionerDegrees">MSc in Clinical Psychology [INSTITUTION]</span></li>
-                    <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M15 9h2"></path><path d="M15 13h2"></path></svg> <span id="practitionerRegistration">Registered with KCPA (Reg: [LICENCE NUMBER])</span></li>
-                    <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> 100% Confidential Online Platform (Kenya Data Protection Act, 2019)</li>
+                    <li hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg> <span id="practitionerDegrees"></span></li>
+                    <li hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M15 9h2"></path><path d="M15 13h2"></path></svg> <span id="practitionerRegistration"></span></li>
+                    <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Your details are handled under Kenya's Data Protection Act, 2019</li>
                 </ul>
 
                 <div class="about-actions">
@@ -408,10 +399,10 @@
             <figure class="approach-quote-banner animate-scale">
                 <span class="approach-quote-mark" aria-hidden="true">&ldquo;</span>
                 <blockquote class="approach-quote">
-                    <p class="approach-quote-text" id="approachQuote">Healing is not a linear process, but a courageous journey of self-discovery.</p>
+                    <p class="approach-quote-text" id="approachQuote">You don't have to know where to start. We can work that out together.</p>
                 </blockquote>
                 <div class="separator" aria-hidden="true"></div>
-                <figcaption>Therapy is a collaborative partnership rooted in deep empathy, cultural respect, and evidence-based clinical practices.</figcaption>
+                <figcaption>You set the pace, and you can ask why we're trying something at any point.</figcaption>
             </figure>
 
             <div class="approach-details-grid">
@@ -420,7 +411,7 @@
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 1 10 10c0 5.5-4.5 10-10 10S2 17.5 2 12A10 10 0 0 1 12 2z"></path><path d="M12 18V8"></path><path d="m8 12 4-4 4 4"></path></svg>
                     </div>
                     <h3>Therapeutic Methods</h3>
-                    <p>I integrate Cognitive Behavioral Therapy (CBT) with mindfulness and somatic regulation, tailoring evidence-based techniques to your unique narrative and cultural background.</p>
+                    <p>I use Cognitive Behavioural Therapy (CBT) alongside mindfulness and body-based calming techniques, adapted to you and your background.</p>
                 </div>
 
                 <div class="approach-card animate-scale">
@@ -428,7 +419,7 @@
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
                     </div>
                     <h3>Who This Care Suits</h3>
-                    <p>Ideal for adults navigating life transitions, chronic stress, anxiety, relationship boundaries, imposter syndrome, career burnout, or seeking greater self-understanding.</p>
+                    <p>Adults dealing with stress, anxiety, burnout, self-doubt, relationship problems or a big change, and anyone who wants to understand themselves better.</p>
                 </div>
 
                 <div class="approach-card animate-scale">
@@ -446,22 +437,20 @@
     <section id="pricing" class="pricing section-padding bg-light" aria-labelledby="pricingTitle">
         <div class="container">
             <div class="section-header animate-on-scroll">
-                <p class="badge">Session Formats</p>
                 <h2 id="pricingTitle">Consultation &amp; Sessions</h2>
-                <p>Transparent, accessible remote care tailored to your needs.</p>
+                <p>The first call is free, and you don't have to book anything after it.</p>
             </div>
 
             <div class="pricing-container">
                 <div class="pricing-card pricing-featured animate-scale">
-                    <div class="pricing-badge">Complimentary</div>
                     <h3>15-Minute Consultation</h3>
                     <div class="price">Free <span class="price-period">/ 15 minutes</span></div>
-                    <p class="pricing-desc">A relaxed, introductory video or phone conversation to discuss your goals, answer questions, and explore fit.</p>
+                    <p class="pricing-desc">A short video or phone call to talk about what you need and ask questions.</p>
 
                     <ul class="pricing-features">
                         <li><svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> 15 Minutes via Video Call or Phone</li>
                         <li><svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Discuss your reasons for seeking therapy</li>
-                        <li><svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Completely confidential &amp; zero obligation</li>
+                        <li><svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Confidential, with no obligation</li>
                         <li><svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Scheduled in East Africa Time (EAT)</li>
                     </ul>
 
@@ -508,9 +497,8 @@
     <section id="faq" class="faq-section section-padding" aria-labelledby="faqTitle">
         <div class="container">
             <div class="section-header animate-on-scroll">
-                <p class="badge">Common Questions</p>
                 <h2 id="faqTitle">Frequently Asked Questions</h2>
-                <p>Everything you need to know about starting remote therapy.</p>
+                <p>Privacy, cancellations, time zones and what a session is like.</p>
             </div>
 
             <div class="faq-accordion animate-on-scroll">
@@ -572,9 +560,8 @@
         <div class="container">
             <div class="contact-wrapper">
                 <div class="contact-info animate-slide-left">
-                    <p class="badge">Get Started</p>
-                    <h2 id="contactTitle">Ready to Take the First Step?</h2>
-                    <p>Reach out to schedule a free 15-minute consultation. Let's discuss how we can work together in a secure, digital environment.</p>
+                    <h2 id="contactTitle">Book a Free Call</h2>
+                    <p>Pick a time for a 15-minute call, or send a message first if you'd rather.</p>
 
                     <div class="booking-consultation-card">
                         <div class="booking-card-header">
@@ -695,7 +682,6 @@
         <div class="container">
             <div class="help-header-wrapper">
                 <div class="section-header help-header animate-on-scroll">
-                    <span class="badge badge-emergency">Immediate Support</span>
                     <h2 id="helpTitle">Crisis &amp; Emergency Helplines (Kenya)</h2>
                     <p class="emergency-warning-box">
                         <strong>Important Safety Notice:</strong> This website is not a crisis response service. If you or someone you know is in immediate physical danger, call <a href="tel:999"><strong>999</strong></a> or <a href="tel:112"><strong>112</strong></a> right away.
@@ -827,7 +813,7 @@
             </nav>
         </div>
         <div class="footer-bottom container">
-            <p>&copy; <span id="year">2026</span> <span data-config-text="practiceName">Mental Matters Africa</span>. All Rights Reserved.</p>
+            <p>&copy; <span id="year">2027</span> <span data-config-text="practiceName">Mental Matters Africa</span>. All Rights Reserved.</p>
         </div>
     </footer>
 
@@ -840,7 +826,6 @@
     <!-- Self-hosted GSAP (no third-party requests on a mental-health site). Order matters. -->
     <script src="vendor/gsap/gsap.min.js" defer></script>
     <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
-    <script src="vendor/lenis/lenis.min.js" defer></script>
     <script src="config.js" defer></script>
     <script src="script.js" defer></script>
     <script src="animations.js" defer></script>

@@ -12,6 +12,17 @@
     <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#9B5642">
+    <!-- Theme: saved choice, else the device setting. Runs before first paint so it never flashes. -->
+    <script>
+        (function () {
+            var theme;
+            try { theme = localStorage.getItem('mma-theme'); } catch (e) {}
+            if (theme !== 'dark' && theme !== 'light') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
 
     <!-- Fonts: Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,12 +69,17 @@
                     </li>
                 </ul>
 
-                <a href="index.html#contact" class="btn btn-primary nav-cta">Book a Session</a>
-
-                <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
-                    <svg class="icon-bars" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                    <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </button>
+                <div class="nav-actions">
+                    <a href="index.html#contact" class="btn btn-primary nav-cta">Book a Session</a>
+                    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+                        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+                        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+                    </button>
+                    <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+                        <svg class="icon-bars" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                        <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
             </div>
         </nav>
     </header>
@@ -90,9 +106,9 @@
                 <div class="legal-body">
                     <section class="legal-section">
                         <h2>1. Introduction &amp; Data Controller</h2>
-                        <p>Mental Matters Africa (<em>"[PRACTICE NAME]"</em>, <em>"we"</em>, <em>"our"</em>, or <em>"us"</em>) is committed to safeguarding the privacy and confidentiality of individuals who visit our website or inquire about remote psychological services. The Data Controller responsible for your personal data is:</p>
+                        <p>Mental Matters Africa (<em>"we"</em>, <em>"our"</em>, or <em>"us"</em>) is committed to safeguarding the privacy and confidentiality of individuals who visit our website or inquire about remote psychological services. The Data Controller responsible for your personal data is:</p>
                         <ul class="legal-list">
-                            <li><strong>Practitioner:</strong> [PRACTITIONER NAME] (Reg: [LICENCE NUMBER])</li>
+                            <li><strong>Practitioner:</strong> name and registration details will be published here in 2027</li>
                             <li><strong>Practice:</strong> Mental Matters Africa</li>
                             <li><strong>Location:</strong> Nairobi, Kenya</li>
                             <li><strong>Email:</strong> <a href="mailto:hello@mentalmattersafrica.com">hello@mentalmattersafrica.com</a></li>

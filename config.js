@@ -9,29 +9,31 @@ const SITE_CONFIG = {
     // 1. Practice & Branding
     practiceName: "Mental Matters Africa",
     tagline: "Nurturing Your Mind, Wherever You Are.",
-    subTagline: "Compassionate, culturally grounded, and confidential psychological support. Connecting with you digitally from Kenya to help you navigate life's challenges and discover your inner resilience.",
-    heroBadge: "Remote Therapy & Counselling",
+    subTagline: "Online therapy from Kenya for anxiety, stress, relationships and big life changes. Start with a free 15-minute call and see if it feels right.",
 
     // Show the persistent "Need help now?" emergency bar above the navigation (recommended: true)
     showCrisisTopbar: true,
 
     // 2. Practitioner Profile (No hardcoded therapist details in HTML)
     practitioner: {
-        name: "Amani",
-        fullName: "Amani [SURNAME]",
+        // Identity is withheld until 2027. While a value below is empty, the page hides that detail.
+        // To reveal: fill these in, update bioGreeting, photoUrl and photoAlt, and remove the
+        // "will be published here in 2027" line from bioParagraphs, index.html and privacy.html.
+        fullName: "",
         title: "Licensed Clinical Psychologist",
-        degrees: "MSc in Clinical Psychology [INSTITUTION]",
-        registrationNumber: "[LICENCE NUMBER]",
+        degrees: "",
+        registrationNumber: "",
         registrationBody: "Kenya Counselling & Psychological Association (KCPA)",
-        bioGreeting: "Hello, I'm Amani [SURNAME].",
-        bioSubtitle: "A Kenyan Psychologist passionate about holistic mental wellbeing.",
+        bioGreeting: "Hello, and welcome.",
+        bioSubtitle: "I'm a psychologist based in Nairobi, and I work online.",
         bioParagraphs: [
-            "As an African mental health professional, I understand the unique intersection of modern pressures, cultural expectations, and personal ambition. Mental Matters Africa provides a safe, non-judgmental space that honors your background while utilizing evidence-based psychological practices.",
-            "Operating entirely remotely, I am dedicated to making quality mental healthcare accessible, flexible, and comfortable. Whether you're in Nairobi, across the continent, or beyond, we can work together to unlock your potential and peace of mind."
+            "Work, family and other people's expectations can pull you in different directions. This is a private place to talk that through, with someone who understands the cultural side of it too.",
+            "Every session is online, so you can join from Nairobi, elsewhere on the continent or further away.",
+            "My name, photo and registration details will be published here in 2027. Until then, use the free call to ask me anything you'd like to know."
         ],
-        approachQuote: "Healing is not a linear process, but a courageous journey of self-discovery.",
+        approachQuote: "You don't have to know where to start. We can work that out together.",
         photoUrl: "images/therapist-placeholder.svg",
-        photoAlt: "Portrait of the licensed psychologist"
+        photoAlt: "Illustration of a leaf"
     },
 
     // 3. Areas of Focus / Services (rendered into the Services grid and the contact form dropdown)
@@ -41,25 +43,25 @@ const SITE_CONFIG = {
             id: "anxiety",
             icon: "brain",
             title: "Anxiety & Stress",
-            description: "Learn practical tools to map your triggers, regulate your nervous system, and find calm in a fast-paced world."
+            description: "Work out what sets your anxiety off, and practise ways to settle yourself when it does."
         },
         {
             id: "transitions",
             icon: "heart",
             title: "Life Transitions",
-            description: "Navigate career shifts, relationship changes, or moving to a new phase of life with clarity and confident support."
+            description: "A new job, a breakup, a move, a loss. Talk through what has changed and what you want to do next."
         },
         {
             id: "relationships",
             icon: "people",
             title: "Relationship Dynamics",
-            description: "Improve communication, set healthy boundaries, and foster deeper connections with those who matter most."
+            description: "For the arguments that keep repeating, the boundaries that are hard to hold, and the things left unsaid."
         },
         {
             id: "digital-wellness",
             icon: "laptop",
             title: "Digital Wellness",
-            description: "Addressing the unique modern challenges of screen fatigue, online boundary setting, and maintaining balance."
+            description: "For when your phone, work messages or social media are taking more out of you than they give back."
         }
     ],
 

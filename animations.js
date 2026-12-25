@@ -1,18 +1,21 @@
 /**
- * Mental Matters Africa - Motion Layer (GSAP 3.15 + ScrollTrigger + Lenis 1.3)
+ * Mental Matters Africa - Motion Layer (GSAP 3.15 + ScrollTrigger)
  * ----------------------------------------------------------------------------
  * Loaded as classic scripts, in this order (see index.html):
- *   gsap.min.js -> ScrollTrigger.min.js -> lenis.min.js -> config.js -> script.js -> animations.js
+ *   gsap.min.js -> ScrollTrigger.min.js -> config.js -> script.js -> animations.js
  *
  * Lifecycle
  *  - Everything is built inside one gsap.matchMedia() condition,
  *    "(prefers-reduced-motion: no-preference)". If the visitor turns reduced motion on
  *    mid-visit, GSAP reverts every tween/ScrollTrigger created in that context, and the
- *    cleanup function below stops smooth scrolling, removes listeners and injected nodes,
+ *    cleanup function below removes listeners and injected nodes,
  *    un-splits text and reveals all content.
  *  - Breakpoint- and pointer-specific pieces live in a second matchMedia that the outer
  *    cleanup reverts explicitly (no reliance on implicit nesting behaviour).
  *  - Event listeners use an AbortController per context, so cleanup is a single abort().
+ *
+ * Scrolling is always the browser's own. Anything that runs per scroll frame may only touch
+ * transform/opacity: no filters, blend modes, stroke or layout properties.
  *
  * Content-safety rule: once an element has .is-visible it is never hidden again.
  * Pre-hiding is opacity-only CSS (html.js-motion), set in <head> before first paint.
@@ -61,12 +64,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const settle = nodes => {
             nodes.forEach(n => { n.classList.add('is-visible'); n.classList.remove('is-revealing'); });
-            gsap.set(nodes, { clearProps: 'opacity,visibility,transform,filter' });
+            gsap.set(nodes, { clearProps: 'opacity,visibility,transform' });
         };
 
         // fromTo with explicit end values: CSS holds the start at opacity 0, so .from() would no-op.
         // Skips anything already revealed or mid-reveal, so a duplicate trigger call is harmless.
-        // A blur in `from` is resolved to blur(0) and cleared afterwards (filters are costly to keep).
         const reveal = (targets, from, extra = {}) => {
             const nodes = gsap.utils.toArray(targets)
                 .filter(n => !n.classList.contains('is-visible') && !n.classList.contains('is-revealing'));
@@ -76,10 +78,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 { autoAlpha: 0, ...from },
                 {
                     autoAlpha: 1, x: 0, y: 0, scale: 1, overwrite: 'auto',
-                    ...(from.filter ? { filter: 'blur(0px)' } : {}),
                     ...extra,
                     onComplete: () => settle(nodes)
                 });
+        };
+
+        // Scroll reveals use the Web Animations API: transform and opacity then run on the
+        // compositor, so they stay smooth while the page is being scrolled.
+        const rise = (targets, { x = 0, y = 0, scale = 1 }, { duration = 1, stagger = 0 } = {}) => {
+            const nodes = gsap.utils.toArray(targets).filter(n => !n.dataset.risen);
+            nodes.forEach((n, i) => {
+                n.dataset.risen = 'true';
+                gsap.set(n, { clearProps: 'opacity,visibility,transform' });
+                n.classList.add('is-visible');
+                n.animate(
+                    [{ opacity: 0, transform: `translate3d(${x}px, ${y}px, 0) scale(${scale})` }, { opacity: 1, transform: 'none' }],
+                    { duration: duration * 1000, delay: i * stagger * 1000, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }
+                );
+            });
         };
 
         // One-shot trigger that fires whether the element is reached scrolling down (onEnter)
@@ -130,32 +146,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return inners;
         };
 
-        // ---------- 0. Smooth scrolling (Lenis, driven by GSAP's ticker) ----------
-        // Wheel input is eased; touch and keyboard scrolling stay native. Lenis scrolls the
-        // window itself, so ScrollTrigger reads real scroll positions and only needs a nudge.
-        let lenis = null;
-        const lenisRaf = time => lenis && lenis.raf(time * 1000);
-        if (window.Lenis) {
-            lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, autoRaf: false });
-            window.mmaLenis = lenis;
-            lenis.on('scroll', ScrollTrigger.update);
-            gsap.ticker.add(lenisRaf);
-            gsap.ticker.lagSmoothing(0);
-
-            // In-page links glide too. Keyboard activation (detail 0) and the skip link keep
-            // the native jump so focus handling stays exactly as the browser does it.
-            on(document, 'click', e => {
-                const link = e.target.closest && e.target.closest('a[href^="#"]');
-                if (!link || e.detail === 0 || link.classList.contains('skip-link')) return;
-                const hash = link.getAttribute('href');
-                const target = hash.length > 1 && document.getElementById(hash.slice(1));
-                if (!target) return;
-                e.preventDefault();
-                lenis.scrollTo(target, { duration: 1.3 }); // honours html { scroll-padding-top }
-                if (window.history && history.pushState) history.pushState(null, '', hash);
-            });
-        }
-
         // ---------- 1. Brand intro (once per session) ----------
         const hero = document.getElementById('home');
         let startHero = () => {};
@@ -189,7 +179,6 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.appendChild(intro);
             injected.push(intro);
             root.classList.remove('intro-pending'); // the real overlay now covers the page
-            if (lenis) lenis.stop();
 
             const leafPaths = intro.querySelectorAll('path');
             leafPaths.forEach(p => {
@@ -201,7 +190,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const handOff = () => {
                 if (heroStarted) return;
                 heroStarted = true;
-                if (lenis) lenis.start();
                 startHero();
             };
             const introTl = gsap.timeline({ onComplete: () => intro.remove() })
@@ -256,13 +244,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         ease: 'sine.inOut', repeat: -1, yoyo: true
                     }));
                 });
-                gsap.utils.toArray('.hero-blob', hero).forEach((blob, i) => {
-                    ambient.push(gsap.to(blob, {
-                        x: 'random(-70, 70)', y: 'random(-50, 50)', scale: 'random(0.9, 1.15)',
-                        duration: 'random(8, 13)', ease: 'sine.inOut',
-                        repeat: -1, yoyo: true, repeatRefresh: true, delay: i * 0.4
-                    }));
-                });
             };
 
             if (firstView) {
@@ -284,16 +265,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     const tween = reveal(target, from, extra);
                     if (tween) tl.add(tween, position); // re-parented: waits for the paused timeline
                 };
-                const blur = { filter: 'blur(8px)' };
-                addReveal(hero.querySelector('.badge'), { y: 18, ...blur }, { duration: 0.9 }, 0);
                 if (words.length) {
                     tl.fromTo(words,
                         { yPercent: 115, rotate: 3 },
                         { yPercent: 0, rotate: 0, duration: 1.25, stagger: 0.07, clearProps: 'transform' }, 0.1);
                 }
-                addReveal(hero.querySelector('.hero-lead'), { y: 24, ...blur }, { duration: 1.1 }, 0.5);
-                addReveal(hero.querySelector('.hero-actions'), { y: 22, ...blur }, { duration: 1 }, 0.65);
-                addReveal(hero.querySelector('.hero-trust'), { y: 16, ...blur }, { duration: 1 }, 0.8);
+                addReveal(hero.querySelector('.hero-lead'), { y: 24 }, { duration: 1.1 }, 0.5);
+                addReveal(hero.querySelector('.hero-actions'), { y: 22 }, { duration: 1 }, 0.65);
+                addReveal(hero.querySelector('.hero-trust'), { y: 16 }, { duration: 1 }, 0.8);
 
                 // Notes are slapped onto the desk: drop, overshoot, settle
                 if (notes.length) {
@@ -329,14 +308,14 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // ---------- 3. Section headers: badge, heading, copy cascade (blur-in) ----------
+        // ---------- 3. Section headers: heading, copy cascade ----------
         gsap.utils.toArray('.section-header.animate-on-scroll').forEach(header => {
             if (header.classList.contains('is-visible')) return;
             const parts = gsap.utils.toArray(header.children);
             header.classList.add('is-visible'); // container shown; its children carry the reveal
             parts.forEach(p => p.classList.add('motion-part'));
             gsap.set(parts, { autoAlpha: 0 });
-            onFirstSight(header, dir => reveal(parts, { y: 30 * dir, filter: 'blur(8px)' }, { duration: 1.1, stagger: 0.1 }), 'top 85%');
+            onFirstSight(header, dir => rise(parts, { y: 26 * dir }, { duration: 0.9, stagger: 0.08 }), 'top 85%');
         });
 
         // ---------- 4. Card grids and blocks: batched, staggered rise ----------
@@ -348,8 +327,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ScrollTrigger.batch(targets, {
                 start: 'top 88%',
                 end: 'bottom 12%',
-                onEnter: (batch, triggers) => { triggers.forEach(t => t.kill()); reveal(batch, fromBelow, { stagger: 0.12, duration: 1.15 }); },
-                onEnterBack: (batch, triggers) => { triggers.forEach(t => t.kill()); reveal(batch, fromAbove, { stagger: 0.08, duration: 1 }); }
+                onEnter: (batch, triggers) => { triggers.forEach(t => t.kill()); rise(batch, fromBelow, { stagger: 0.12, duration: 1.15 }); },
+                onEnterBack: (batch, triggers) => { triggers.forEach(t => t.kill()); rise(batch, fromAbove, { stagger: 0.08, duration: 1 }); }
             });
         };
 
@@ -390,17 +369,14 @@ document.addEventListener('DOMContentLoaded', () => {
             // so they stay correct after a resize without invalidateOnRefresh.
             // On phones the notes sit at the bottom of the hero, so they rise less.
             if (hero) {
-                gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.8 } })
+                gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
                     .to('.hero-text', { yPercent: parallax ? -14 : -8, opacity: 0.3, ease: 'none' }, 0)
                     .to('.hero-notes', { yPercent: parallax ? -18 : -6, ease: 'none' }, 0)
-                    .to('.hero-line', { yPercent: parallax ? 12 : 6, ease: 'none' }, 0)
-                    .to('.hero-bg', { yPercent: 18, ease: 'none' }, 0);
+                    .to('.hero-line', { yPercent: parallax ? 12 : 6, ease: 'none' }, 0);
             }
 
-            // Every touch device and every mouse: tags swing on tap / brush, and scrolling
-            // past the hero blows through the line like a breeze (velocity-driven).
-            // The impulse lives on .hero-tag-swing, the idle sway on .hero-tag and the breeze on
-            // .hero-tag-card, so the three layers never fight over one transform.
+            // Every touch device and every mouse: tags swing on tap / brush. The impulse lives on
+            // .hero-tag-swing and the idle sway on .hero-tag, so they never fight over one transform.
             if (hero) {
                 const swingTag = (swing, dir, amp) => gsap.to(swing, {
                     rotation: -dir * amp, duration: 0.2, ease: 'power2.out', overwrite: true,
@@ -420,30 +396,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         });
                     }
                 });
-
-                const cards = gsap.utils.toArray('.hero-tag-card', hero);
-                if (cards.length) {
-                    gsap.set(cards, { transformOrigin: '50% 0%' });
-                    let last = 0, lastAmt = 0;
-                    ScrollTrigger.create({
-                        trigger: hero, start: 'top top', end: 'bottom top',
-                        onUpdate: self => {
-                            if (!heroSettled) return;
-                            const now = gsap.ticker.time;
-                            const amt = gsap.utils.clamp(-14, 14, self.getVelocity() / -220);
-                            // at most ~12 gusts a second, and only when the wind actually changes
-                            if (now - last < 0.08 || Math.abs(amt - lastAmt) < 1.5) return;
-                            last = now; lastAmt = amt;
-                            gsap.to(cards, {
-                                rotation: i => amt * (0.7 + (i % 3) * 0.2), duration: 0.35, ease: 'power2.out', overwrite: true,
-                                onComplete: () => {
-                                    lastAmt = 0;
-                                    gsap.to(cards, { rotation: 0, duration: 2.4, ease: 'elastic.out(1, 0.2)', stagger: 0.05 });
-                                }
-                            });
-                        }
-                    });
-                }
             }
 
             // Phones: card lists become a deck. Each card sticks under the header and the one
@@ -480,28 +432,44 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // A glossy thread that is drawn down the page gutters as you read, section to section.
+            // The line itself is painted once. Scrolling only slides a clipping window over it
+            // (outer moves down, inner moves up by the same amount) and moves the bead, so each
+            // frame is three transforms and no repaint.
             // Built from live layout and rebuilt after every ScrollTrigger refresh.
             {
                 const main = document.getElementById('main');
                 const NS = 'http://www.w3.org/2000/svg';
-                const svg = document.createElementNS(NS, 'svg');
-                svg.setAttribute('class', 'page-thread');
-                svg.setAttribute('aria-hidden', 'true');
-                svg.setAttribute('focusable', 'false');
-                svg.innerHTML =
+                const holder = document.createElement('div');
+                holder.className = 'page-thread';
+                holder.setAttribute('aria-hidden', 'true');
+                const makeSvg = html => {
+                    const el = document.createElementNS(NS, 'svg');
+                    el.setAttribute('focusable', 'false');
+                    el.innerHTML = html;
+                    return el;
+                };
+                const ghostSvg = makeSvg('<path class="thread-ghost"/>');
+                const drawnSvg = makeSvg(
                     '<defs><linearGradient id="threadGradient" x1="0" y1="0" x2="0" y2="1">' +
                     '<stop offset="0" stop-color="#9B5642"/><stop offset="0.55" stop-color="#B5664A"/>' +
                     '<stop offset="1" stop-color="#3D6B3C"/></linearGradient></defs>' +
-                    '<path class="thread-ghost"/><path class="thread-glow"/><path class="thread-tube"/><path class="thread-core"/>' +
-                    `<circle class="thread-bead-halo" r="${wide ? 15 : 11}"/><circle class="thread-bead" r="${wide ? 6.5 : 5}"/>`;
-                main.prepend(svg);
-                localNodes.push(svg);
-                const [ghost, ...drawn] = svg.querySelectorAll('path');
-                const core = drawn[drawn.length - 1];
-                const beads = svg.querySelectorAll('circle');
+                    '<path class="thread-glow"/><path class="thread-tube"/><path class="thread-core"/>');
+                const revealBox = document.createElement('div');
+                revealBox.className = 'thread-reveal';
+                const revealInner = document.createElement('div');
+                revealInner.className = 'thread-reveal-inner';
+                revealInner.append(drawnSvg);
+                revealBox.append(revealInner);
+                const bead = document.createElement('span');
+                bead.className = 'thread-bead';
+                holder.append(ghostSvg, revealBox, bead);
+                main.prepend(holder);
+                localNodes.push(holder);
+                const paths = holder.querySelectorAll('path');
+                const core = drawnSvg.querySelector('.thread-core');
                 const STEP = 6;
                 const state = { len: 0 };
-                let samples = [], total = 0, mainTop = 0;
+                let samples = [], total = 0, mainTop = 0, height = 0;
 
                 const build = () => {
                     const W = document.documentElement.clientWidth;
@@ -510,11 +478,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     const contact = document.getElementById('contact');
                     if (!container || !line || !contact) return;
                     const gutter = container.getBoundingClientRect().left + parseFloat(getComputedStyle(container).paddingLeft);
-                    if (gutter < 12) { svg.style.display = 'none'; total = 0; return; }
+                    if (gutter < 12) { holder.style.display = 'none'; total = 0; return; }
                     const wob = Math.min(18, gutter * 0.3); // wobble stays inside narrow phone gutters
                     // Crossings are kept inside the padding between sections
                     const padOf = (el, side) => parseFloat(getComputedStyle(el)[side]) || 0;
-                    svg.style.display = '';
+                    holder.style.display = '';
                     mainTop = main.getBoundingClientRect().top + window.scrollY;
                     const docY = el => el.getBoundingClientRect().top + window.scrollY - mainTop;
                     const xs = [W - gutter / 2, gutter / 2]; // right, left
@@ -563,11 +531,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     });
 
-                    svg.setAttribute('width', W);
-                    svg.setAttribute('height', main.scrollHeight);
-                    [ghost, ...drawn].forEach(p => p.setAttribute('d', d));
-                    total = core.getTotalLength(); // one call: the dash length must match the browser's
-                    drawn.forEach(p => { p.style.strokeDasharray = `${total} ${total}`; });
+                    height = main.offsetHeight;
+                    [ghostSvg, drawnSvg].forEach(el => {
+                        el.setAttribute('width', W);
+                        el.setAttribute('height', height);
+                    });
+                    paths.forEach(p => p.setAttribute('d', d));
+                    total = core.getTotalLength();
 
                     // Flatten every cubic, then resample at a fixed arc-length STEP.
                     // y is forced monotonic so a binary search can map scroll depth -> length.
@@ -616,15 +586,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 const render = () => {
                     if (!samples.length) return;
                     const len = state.len;
-                    drawn.forEach(p => { p.style.strokeDashoffset = total - len; });
-                    const i = Math.min(samples.length - 1, Math.floor(len / STEP));
-                    const pt = samples[i];
-                    beads.forEach(c => { c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); });
-                    beads.forEach(c => { c.style.opacity = len > 4 ? 1 : 0; });
+                    const f = Math.min(samples.length - 1, len / STEP);
+                    const a = samples[Math.floor(f)], b = samples[Math.min(samples.length - 1, Math.floor(f) + 1)];
+                    const k = f - Math.floor(f);
+                    const x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k;
+                    const hidden = Math.max(0, height - y);
+                    revealBox.style.transform = `translate3d(0, ${-hidden}px, 0)`;
+                    revealInner.style.transform = `translate3d(0, ${hidden}px, 0)`;
+                    bead.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+                    bead.style.opacity = len > 4 ? 1 : 0;
                 };
 
                 // One reusable tween smooths the tip toward the scroll target (no stacking)
-                const lenTo = gsap.quickTo(state, 'len', { duration: 0.9, ease: 'power3.out', onUpdate: render });
+                const lenTo = gsap.quickTo(state, 'len', { duration: 0.35, ease: 'power2.out', onUpdate: render });
                 onLocal(window, 'scroll', () => { if (total) lenTo(targetLen()); }, { passive: true });
                 ScrollTrigger.addEventListener('refresh', build);
                 localCleanups.push(() => ScrollTrigger.removeEventListener('refresh', build));
@@ -633,8 +607,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Giant watermark numerals drift against the cards they sit in
             if (document.querySelector('.step-watermark')) {
-                gsap.fromTo('.step-watermark', { yPercent: 40, scale: 0.88 }, {
-                    yPercent: -20, scale: 1, ease: 'none',
+                gsap.fromTo('.step-watermark', { yPercent: 40 }, {
+                    yPercent: -20, ease: 'none',
                     scrollTrigger: { trigger: '.steps-grid', start: 'top bottom', end: 'bottom top', scrub: true }
                 });
             }
@@ -764,7 +738,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // ---------- 7. Approach quote: words light up as you read ----------
         const banner = document.querySelector('.approach-quote-banner');
         if (banner) {
-            onFirstSight(banner, dir => reveal(banner, { y: 50 * dir, scale: 0.96 }, { duration: 1.3 }), 'top 85%');
+            onFirstSight(banner, dir => rise(banner, { y: 50 * dir, scale: 0.96 }, { duration: 1.3 }), 'top 85%');
             const quoteWords = splitWords(banner.querySelector('.approach-quote-text'), 'quote-word');
             if (quoteWords.length) {
                 // Starts when the banner's top reaches 75% down the viewport; finishes when the
@@ -841,13 +815,6 @@ document.addEventListener('DOMContentLoaded', () => {
             listeners.abort();
             responsive.revert();
             if (helplineTween) helplineTween.kill();
-            if (lenis) {
-                gsap.ticker.remove(lenisRaf);
-                lenis.destroy();
-                lenis = null;
-                window.mmaLenis = null;
-                gsap.ticker.lagSmoothing(500, 33);
-            }
             injected.forEach(n => n.remove());
             restoreSplits.forEach(fn => fn());
             document.querySelectorAll('.motion-part, .is-revealing').forEach(n => {

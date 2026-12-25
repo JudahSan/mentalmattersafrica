@@ -51,12 +51,17 @@ document.addEventListener('DOMContentLoaded', () => {
         setText('practitionerGreeting', p.bioGreeting);
         setText('practitionerSubtitle', p.bioSubtitle);
         setText('practitionerBodyBadge', p.registrationBody);
-        setText('practitionerDegrees', p.degrees);
         setText('approachQuote', p.approachQuote);
-        if (p.registrationNumber) {
-            setText('practitionerLicenceBadge', `Licence: ${p.registrationNumber}`);
-            setText('practitionerRegistration', `Registered with KCPA (Reg: ${p.registrationNumber})`);
-        }
+        // Credentials stay hidden in the HTML until they are filled in
+        const reveal = (id, wrapper, value) => {
+            const node = document.getElementById(id);
+            if (!node || !value) return;
+            node.textContent = value;
+            node.closest(wrapper).hidden = false;
+        };
+        reveal('practitionerDegrees', 'li', p.degrees);
+        reveal('practitionerLicenceBadge', '.credentials-badge', p.registrationNumber && `Licence: ${p.registrationNumber}`);
+        reveal('practitionerRegistration', 'li', p.registrationNumber && `Registered with KCPA (Reg: ${p.registrationNumber})`);
 
         const bioContainer = document.getElementById('practitionerBio');
         if (bioContainer && Array.isArray(p.bioParagraphs) && p.bioParagraphs.length > 0) {
@@ -125,7 +130,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const graph = schema['@graph'] || [];
             const byId = suffix => graph.find(item => typeof item['@id'] === 'string' && item['@id'].endsWith(suffix));
             const org = byId('#organization');
-            const person = byId('#practitioner');
 
             if (org) {
                 if (cfg.practiceName) org.name = cfg.practiceName;
@@ -137,11 +141,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (cfg.socialLinks) org.sameAs = Object.values(cfg.socialLinks).filter(Boolean);
             }
-            if (person && p) {
-                if (p.fullName) person.name = p.fullName;
+            // The practitioner is only described to search engines once they are named
+            if (org && p && p.fullName) {
+                const person = { '@type': 'Person', '@id': org['@id'].replace('#organization', '#practitioner'), name: p.fullName, worksFor: { '@id': org['@id'] } };
                 if (p.title) person.jobTitle = p.title;
-                if (p.degrees && person.hasCredential) person.hasCredential.name = p.degrees;
-                if (p.registrationBody && person.memberOf) person.memberOf.name = p.registrationBody;
+                if (p.degrees) person.hasCredential = { '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: p.degrees };
+                if (p.registrationNumber && p.registrationBody) person.memberOf = { '@type': 'Organization', name: p.registrationBody };
+                org.founder = { '@id': person['@id'] };
+                graph.push(person);
             }
             jsonLdScript.textContent = JSON.stringify(schema);
         } catch (e) {
@@ -213,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        // Page scroll lock while open. Captured on window so it runs before Lenis' own wheel
+        // Page scroll lock while open. Captured on window so it runs before any other
         // listener; gestures inside the sheet still scroll it when it is taller than the screen.
         const blockPageScroll = e => {
             if (!isOpen()) return;
@@ -254,6 +261,33 @@ document.addEventListener('DOMContentLoaded', () => {
         if (desktopQuery.addEventListener) desktopQuery.addEventListener('change', onBreakpoint);
     }
 
+    // 3b. Light / dark theme. The inline script in <head> picks the starting theme before first
+    //     paint (saved choice, else the device setting); this handles the button and live changes.
+    const themeToggle = document.getElementById('themeToggle');
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const savedTheme = () => { try { return localStorage.getItem('mma-theme'); } catch (e) { return null; } };
+    const applyTheme = theme => {
+        root.dataset.theme = theme;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#1B1512' : '#9B5642');
+        if (themeToggle) {
+            const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+            themeToggle.setAttribute('aria-label', label);
+            themeToggle.title = label;
+        }
+    };
+    applyTheme(root.dataset.theme || (darkQuery.matches ? 'dark' : 'light'));
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            try { localStorage.setItem('mma-theme', next); } catch (e) { /* private mode */ }
+        });
+    }
+    if (darkQuery.addEventListener) {
+        darkQuery.addEventListener('change', e => { if (!savedTheme()) applyTheme(e.matches ? 'dark' : 'light'); });
+    }
+
     // 4. Quick Exit ("Leave site quickly" - H9)
     const triggerQuickExit = () => {
         // Clear all form inputs on page to protect visitor privacy
@@ -277,7 +311,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const verifiedDateSpan = document.getElementById('helplinesVerifiedDate');
     const filterChips = document.querySelectorAll('.filter-chips .chip');
 
-    let allHelplines = [];
+    // Built-in copy of helplines.json, used only when that file cannot be loaded (offline, blocked,
+    // or index.html opened straight from disk). Keep it in step with helplines.json.
+    const FALLBACK_HELPLINES = [
+        {"name": "Kenya Red Cross Tele-Counselling", "for": "Emotional support, tele-counselling, and general crisis help", "needs": ["overwhelmed", "suicidal"], "tel": "1199", "sms": null, "whatsapp": null, "hours": "Confirm before launch", "cost": "Toll-free", "last_verified": "2026-11-19"},
+        {"name": "Befrienders Kenya", "for": "Suicide prevention, emotional distress, and crisis listening", "needs": ["overwhelmed", "suicidal"], "tel": "+254722178177", "sms": "+254722178177", "whatsapp": "254722178177", "hours": "Mon to Fri, 9am to 5pm", "cost": "Free", "last_verified": "2026-11-19"},
+        {"name": "Childline Kenya", "for": "Children, young people, and child protection assistance", "needs": ["child"], "tel": "116", "sms": null, "whatsapp": "254722116116", "hours": "24 hours", "cost": "Toll-free call", "last_verified": "2026-11-19"},
+        {"name": "National GBV Helpline (HAK 1195)", "for": "Gender-based violence reporting, crisis intervention, and rescue", "needs": ["abuse"], "tel": "1195", "sms": null, "whatsapp": null, "hours": "24 hours", "cost": "Toll-free", "last_verified": "2026-11-19"},
+        {"name": "Gender Violence Recovery Centre (GVRC)", "for": "Survivors of gender-based violence (medical & psychosocial care)", "needs": ["abuse"], "tel": "0800720565", "sms": null, "whatsapp": null, "hours": "Toll-free line reported 24/7 (HQ: +254 719 638 006)", "cost": "Toll-free", "last_verified": "2026-11-19"},
+        {"name": "NACADA Helpline", "for": "Substance and alcohol use support and treatment facility referrals", "needs": ["substance"], "tel": "1192", "sms": null, "whatsapp": null, "hours": "24/7", "cost": "Toll-free", "last_verified": "2026-11-19"},
+        {"name": "Huduma Kenya Tele-Counselling", "for": "Stress, anxiety, grief, and general psychological support", "needs": ["overwhelmed"], "tel": null, "sms": null, "whatsapp": "254747191919", "hours": "Confirm before launch", "cost": "Free (standard data rates apply)", "last_verified": "2026-11-19"},
+        {"name": "LVCT Health Helpline", "for": "General counselling and psychosocial support", "needs": ["overwhelmed"], "tel": "1190", "sms": null, "whatsapp": null, "hours": "Confirm before launch", "cost": "Toll-free", "last_verified": "2026-11-19"}
+    ];
+
+    let allHelplines = FALLBACK_HELPLINES;
 
     // SVG Icons (Accessible, Light, No CDN reliance)
     const phoneIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>`;
@@ -363,6 +410,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Respects a filter chosen before the data arrived
+    const showCurrentFilter = () => {
+        const active = document.querySelector('.filter-chips .chip[aria-pressed="true"]');
+        filterHelplines(active ? active.dataset.need : 'all');
+    };
+
     // Fetch helplines data
     if (helplinesGrid) {
         fetch(cfg.helplinesPath || 'helplines.json')
@@ -374,55 +427,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (data.last_verified && verifiedDateSpan) {
                     verifiedDateSpan.textContent = data.last_verified;
                 }
-                allHelplines = data.helplines || [];
-                renderHelplineCards(allHelplines);
+                if (!Array.isArray(data.helplines) || !data.helplines.length) throw new Error('No helplines in file');
+                allHelplines = data.helplines;
+                showCurrentFilter();
             })
             .catch(err => {
                 console.warn('Could not load helplines.json:', err);
-                // Keep static fallback message
-                helplinesGrid.innerHTML = `
-                    <div class="helpline-card">
-                        <h3>Kenya Red Cross (Tele-Counselling)</h3>
-                        <p class="card-for">Emotional support and general crisis help.</p>
-                        <div class="helpline-channels">
-                            <a href="tel:1199" class="channel-btn btn-call">${phoneIconSvg} Call 1199</a>
-                        </div>
-                        <div class="helpline-meta">
-                            <div class="helpline-meta-row">
-                                <span><strong>Hours:</strong> Confirm before launch</span>
-                                <span><strong>Cost:</strong> Toll-free</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="helpline-card">
-                        <h3>Befrienders Kenya</h3>
-                        <p class="card-for">Suicide prevention and emotional distress listening.</p>
-                        <div class="helpline-channels">
-                            <a href="tel:+254722178177" class="channel-btn btn-call">${phoneIconSvg} Call +254 722 178 177</a>
-                            <a href="https://wa.me/254722178177" target="_blank" rel="noopener noreferrer" class="channel-btn btn-whatsapp">${whatsappIconSvg} WhatsApp</a>
-                        </div>
-                        <div class="helpline-meta">
-                            <div class="helpline-meta-row">
-                                <span><strong>Hours:</strong> Mon to Fri, 9am to 5pm</span>
-                                <span><strong>Cost:</strong> Free</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="helpline-card">
-                        <h3>Childline Kenya</h3>
-                        <p class="card-for">Children, young people, and child protection assistance.</p>
-                        <div class="helpline-channels">
-                            <a href="tel:116" class="channel-btn btn-call">${phoneIconSvg} Call 116</a>
-                            <a href="https://wa.me/254722116116" target="_blank" rel="noopener noreferrer" class="channel-btn btn-whatsapp">${whatsappIconSvg} WhatsApp</a>
-                        </div>
-                        <div class="helpline-meta">
-                            <div class="helpline-meta-row">
-                                <span><strong>Hours:</strong> Confirm before launch</span>
-                                <span><strong>Cost:</strong> Toll-free call</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
+                showCurrentFilter(); // the built-in list, still filterable
             });
     }
 
@@ -478,12 +489,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         scrollTopBtn.addEventListener('click', () => {
             const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            // animations.js exposes the Lenis instance while smooth scrolling is active
-            if (window.mmaLenis && !prefersReduced) {
-                window.mmaLenis.scrollTo(0, { duration: 1.4 });
-            } else {
-                window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
-            }
+            window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
 
             // Return focus to top skip link for accessible keyboard / screen-reader navigation
             const skipLink = document.querySelector('.skip-link');

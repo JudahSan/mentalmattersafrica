@@ -14,7 +14,8 @@ A fast, accessible (WCAG AA), responsive, and culturally grounded website templa
 - **Single Config Customisation (`config.js`):** All practitioner details, credentials, bio, contacts, services, and booking links live in one place. No hunting through HTML.
 - **Working Contact & Booking System:** Functional form wired to Formspree, honeypot spam protection, client-side validation, required Kenya Data Protection Act consent checkbox, Cal.com scheduling in East Africa Time (EAT), and WhatsApp click-to-chat.
 - **Accessible & Lightweight:** WCAG 2.1 AA compliant, keyboard usable with skip link and a `<main>` landmark, native `<details>/<summary>` FAQ accordion, inline SVG icons, and system fonts fallback (zero heavy frameworks or build steps).
-- **Fluid GSAP Motion (`animations.js`):** Self-hosted GSAP + ScrollTrigger (`vendor/gsap/`) and Lenis smooth scrolling (`vendor/lenis/`, MIT), no CDN. Includes a once-per-session brand intro (self-drawing leaf, skippable with any input, never shown when arriving at an `#anchor`), a word-by-word hero headline with blur-in copy, handwritten sticky notes that drop in and follow the pointer, a clothesline of focus-area tags that sway and swing when brushed, a header that becomes a floating pill on scroll, a glossy thread drawn down the page gutters as you read (wide screens), batched card reveals, giant watermark step numerals, a curtain reveal on the portrait, a scroll-scrubbed quote, smooth FAQ height, magnetic CTAs, card spotlights and a scroll progress bar. It is progressive enhancement: with `prefers-reduced-motion` nothing moves (and smooth scrolling is off); if GSAP fails to load, a lightweight IntersectionObserver fallback takes over; with no JavaScript, all content is visible.
+- **Fluid GSAP Motion (`animations.js`):** Self-hosted GSAP + ScrollTrigger (`vendor/gsap/`), no CDN. Scrolling is native. Includes a once-per-session brand intro (self-drawing leaf, skippable with any input, never shown when arriving at an `#anchor`), a word-by-word hero headline, handwritten sticky notes that drop in and follow the pointer, a clothesline of focus-area tags that sway and swing when brushed, a header that becomes a floating pill on scroll, a glossy thread drawn down the page gutters as you read (wide screens), batched card reveals, giant watermark step numerals, a curtain reveal on the portrait, a scroll-scrubbed quote, smooth FAQ height, magnetic CTAs, card spotlights and a scroll progress bar. It is progressive enhancement: with `prefers-reduced-motion` nothing moves; if GSAP fails to load, a lightweight IntersectionObserver fallback takes over; with no JavaScript, all content is visible.
+- **Light & Dark Themes:** Follows the device setting, with a header toggle that remembers the visitor's choice (`localStorage` key `mma-theme`). Dark colours are the `html[data-theme="dark"]` block at the end of `styles.css`.
 - **SEO Ready:** Keyword-led title and description, canonical URL, robots meta, Open Graph and Twitter cards with a 1200×630 PNG (`images/og-image.png`), web manifest and touch icon, sitemap, and JSON-LD for `WebSite`, `MedicalBusiness` (opening hours, services, area served, `sameAs`), `Person` and `FAQPage`. The static HTML carries the real copy so crawlers see it without JavaScript.
 - **Responsive Across All Viewports:** Tested at 360px, 390px, 768px, 1024px, and 1440px with fluid type scaling (`clamp()`) and touch targets ≥44×44px.
 
@@ -30,7 +31,6 @@ Open `config.js` and edit the `SITE_CONFIG` object:
 const SITE_CONFIG = {
     practiceName: "Your Practice Name",
     practitioner: {
-        name: "First Name",
         fullName: "Full Name",
         title: "Licensed Clinical Psychologist",
         degrees: "MSc in Clinical Psychology",
@@ -47,7 +47,11 @@ const SITE_CONFIG = {
 };
 ```
 
-**What `config.js` controls:** practice name, hero badge, tagline and sub-tagline, the crisis bar (`showCrisisTopbar`), practitioner profile, bio, credentials and quote, the Services cards *and* the contact-form dropdown (`services`, with icons `brain`, `heart`, `people`, `laptop`, `leaf`, `sun`, `shield` and `chat`), contact email, location and hours, booking and WhatsApp links, the Formspree endpoint, social links (an empty value hides that icon), and the helplines data path. Practitioner, email, phone, services and social values are also synced into the JSON-LD structured data.
+**Going live:** work through the checklist in [LAUNCH.md](LAUNCH.md).
+
+**Keeping the practitioner anonymous:** leave `fullName`, `degrees` and `registrationNumber` empty and the page hides those details. Fill them in to show them, then remove the "will be published here in 2027" line from `config.js`, `index.html` and `privacy.html`.
+
+**What `config.js` controls:** practice name, tagline and sub-tagline, the crisis bar (`showCrisisTopbar`), practitioner profile, bio, credentials and quote, the Services cards *and* the contact-form dropdown (`services`, with icons `brain`, `heart`, `people`, `laptop`, `leaf`, `sun`, `shield` and `chat`), contact email, location and hours, booking and WhatsApp links, the Formspree endpoint, social links (an empty value hides that icon), and the helplines data path. Practitioner, email, phone, services and social values are also synced into the JSON-LD structured data.
 
 > **SEO tip:** Search engines read the static HTML first, so after editing `config.js`, also update the matching default text in `index.html` (hero, services, about, and the JSON-LD block including `openingHoursSpecification`). Then regenerate `images/og-image.png` if your practice name changes.
 
